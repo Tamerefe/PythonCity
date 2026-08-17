@@ -1,4 +1,18 @@
 import os
+import sys
+import subprocess
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+def exec_script(relative_path):
+    script_path = os.path.join(BASE_DIR, *relative_path.split('/'))
+    try:
+        # Run with the script's directory as its CWD
+        cwd = os.path.dirname(script_path)
+        subprocess.run([sys.executable, script_path], cwd=cwd)
+    except Exception as e:
+        print(f"Error running application: {e}")
+        input("Press Enter to continue...")
 
 def show_menu():
     print("Welcome to PythonCity!")
@@ -15,24 +29,24 @@ def show_menu():
 
 def run_application(choice):
     if choice == '1':
-        os.system('python ../Builds/Cinema/cinema.py')
+        exec_script('Builds/Cinema/cinema.py')
     elif choice == '2':
-        os.system('python ../Builds/Restaurant/payment.py')
+        exec_script('Builds/Restaurant/payment.py')
     elif choice == '3':
-        os.system('python ../Builds/Library/lib.py')
+        exec_script('Builds/Library/lib.py')
     elif choice == '4':
-        os.system('python ../Builds/Pastry/store.py')
+        exec_script('Builds/Pastry/store.py')
     elif choice == '5':
-        os.system('python ../Builds/Veterinary/DogCatAgeCalculator/doggypussy.py')
+        exec_script('Builds/Veterinary/animal.py')
     elif choice == '6':
         school_menu()
     elif choice == '7':
-        os.system('python ../Builds/Consulate/maps.py')
+        exec_script('Builds/Consulate/maps.py')
     elif choice == '8':
-        os.system('python ../Bot/sim.py')
+        exec_script('Bot/sim.py')
     elif choice == '0':
         print("Exiting...")
-        exit()
+        sys.exit()
     else:
         print("Invalid choice. Please try again.")
 
@@ -41,13 +55,13 @@ def school_menu():
     print("1. Grade Generator")
     print("2. Math Calculations")
     print("3. Periodic Table")
-    choice = input("Enter your choice: ")
+    choice = input("Enter your choice: ").strip()
     if choice == '1':
-        os.system('python ../Builds/School/GradeGenerator/generator.py')
+        exec_script('Builds/School/GradeGenerator/generator.py')
     elif choice == '2':
         math_calculations_menu()
     elif choice == '3':
-        os.system('python ../Builds/School/PeriodicTable/peri.py')
+        exec_script('Builds/School/PeriodicTable/peri.py')
     else:
         print("Invalid choice. Returning to main menu.")
 
@@ -61,28 +75,28 @@ def math_calculations_menu():
     print("6. Maximus Minimus")
     print("7. Palindrome")
     print("8. Triangle Details")
-    choice = input("Enter your choice: ")
+    choice = input("Enter your choice: ").strip()
     if choice == '1':
-        os.system('python ../Builds/School/MathCalculations/decimaltoroman.py')
+        exec_script('Builds/School/MathCalculations/decimaltoroman.py')
     elif choice == '2':
-        os.system('python ../Builds/School/MathCalculations/derivatives.py')
+        exec_script('Builds/School/MathCalculations/derivatives.py')
     elif choice == '3':
-        os.system('python ../Builds/School/MathCalculations/fibo.py')
+        exec_script('Builds/School/MathCalculations/fibo.py')
     elif choice == '4':
-        os.system('python ../Builds/School/MathCalculations/logaritmic.py')
+        exec_script('Builds/School/MathCalculations/logaritmic.py')
     elif choice == '5':
-        os.system('python ../Builds/School/MathCalculations/math_and_frequency.py')
+        exec_script('Builds/School/MathCalculations/math_and_frequency.py')
     elif choice == '6':
-        os.system('python ../Builds/School/MathCalculations/MaximusMinimusSikitus.py')
+        exec_script('Builds/School/MathCalculations/MaximusMinimusSikitus.py')
     elif choice == '7':
-        os.system('python ../Builds/School/MathCalculations/palindrome.py')
+        exec_script('Builds/School/MathCalculations/palindrome.py')
     elif choice == '8':
-        os.system('python ../Builds/School/MathCalculations/triangle.py')
+        exec_script('Builds/School/MathCalculations/triangle.py')
     else:
         print("Invalid choice. Returning to school menu.")
 
 if __name__ == "__main__":
     while True:
         show_menu()
-        choice = input("Enter your choice: ")
+        choice = input("Enter your choice: ").strip()
         run_application(choice)

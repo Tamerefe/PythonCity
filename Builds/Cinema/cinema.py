@@ -1,5 +1,19 @@
 import emoji
 import random
+import sys
+import pkgutil
+import importlib.util
+
+# Polyfill pkgutil.find_loader for Python 3.12+ compatibility
+if not hasattr(pkgutil, 'find_loader'):
+    def find_loader(fullname):
+        try:
+            spec = importlib.util.find_spec(fullname)
+            return spec.loader if spec is not None else None
+        except Exception:
+            return None
+    pkgutil.find_loader = find_loader
+
 from imdb import IMDb
 
 def movielist():

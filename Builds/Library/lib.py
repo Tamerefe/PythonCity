@@ -7,7 +7,8 @@ import tkinter as tk
 import barcode
 from barcode.writer import ImageWriter
 from PIL import Image
-from IPython.display import display
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 book_list = []
 
@@ -26,7 +27,7 @@ Q) Exit
 """
 
 # Create or connect to the database
-conn = sqlite3.connect('./Builds/Library/Books/booklist.db')
+conn = sqlite3.connect(os.path.join(SCRIPT_DIR, 'Books', 'booklist.db'))
 c = conn.cursor()
 
 # Create the books table if it doesn't exist
@@ -53,7 +54,7 @@ def borrow_book(book_title: str, book_list: list):
         c.execute("DELETE FROM books WHERE title = ? AND author = ?", book)
         conn.commit()
         
-        barcode_file = f"./Builds/Library/Books/Barcode/{book[0]}.png"
+        barcode_file = os.path.join(SCRIPT_DIR, 'Books', 'Barcode', f"{book[0]}.png")
         if os.path.exists(barcode_file):
             os.remove(barcode_file)
         
@@ -81,7 +82,7 @@ def add_book(book_list: list, book: tuple):
     barcode_number = generate_barcode_number(book[0], book[1])
     code_class = barcode.get_barcode_class('code128')
     code = code_class(barcode_number, writer=ImageWriter())
-    barcode_file = code.save(f"./Builds/Library/Books/Barcode/{book[0]}")  # Include book title in file name
+    barcode_file = code.save(os.path.join(SCRIPT_DIR, 'Books', 'Barcode', book[0]))  # Include book title in file name
     
     # Save the book to the database
     c.execute("INSERT INTO books (title, author) VALUES (?, ?)", book)

@@ -2,6 +2,8 @@ import os
 import qrcode
 from PIL import Image
 
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+
 tables = {a: 0 for a in range(20)}
 
 def add():
@@ -42,7 +44,8 @@ def check(file_record):
         print("First run! Record file created")
 
 def update():
-    with open("record.txt", "w") as file:
+    record_path = os.path.join(SCRIPT_DIR, "record.txt")
+    with open(record_path, "w") as file:
         for amount in tables.values():
             file.write(f"{amount}\n")
 
@@ -58,7 +61,8 @@ def show_menu():
     """)
 
 def main():
-    check("record.txt")
+    record_path = os.path.join(SCRIPT_DIR, "record.txt")
+    check(record_path)
 
     while True:
         os.system("cls")
@@ -86,13 +90,15 @@ def main():
             qr.make(fit=True)
             img = qr.make_image(fill_color="black", back_color="white").convert('RGB')
 
-            logo = Image.open("./RestaurAnppt/logo.png")
+            logo_path = os.path.join(SCRIPT_DIR, "logo.png")
+            logo = Image.open(logo_path)
             logo = logo.resize((128, 128))
 
             pos = ((img.size[0] - logo.size[0]) // 2, (img.size[1] - logo.size[1]) // 2)
             img.paste(logo, pos, logo)
 
-            img.save("./RestaurAnppt/qr.png")
+            qr_path = os.path.join(SCRIPT_DIR, "qr.png")
+            img.save(qr_path)
             img.show()
             break
         elif choice == "q":
