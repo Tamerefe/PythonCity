@@ -1,13 +1,15 @@
 import os
+import sqlite3
+from contextlib import closing
+from datetime import datetime
 from decimal import Decimal, DecimalException, InvalidOperation
-from tempfile import NamedTemporaryFile
 
 import qrcode
 from PIL import Image
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
-tables = {a: 0 for a in range(20)}
+TABLE_COUNT = 20
 
 def parse_amount(value):
     try:
@@ -18,60 +20,63 @@ def parse_amount(value):
         raise ValueError("Enter a finite, non-negative amount.")
     return amount
 
-def add():
-    try:
-        table_no = int(input("Table No: "))
-        if table_no not in tables:
-            raise ValueError("Invalid table number!")
-        amount_to_add = parse_amount(input("Amount to Add: "))
-        save_balance(table_no, tables[table_no] + amount_to_add)
-        print("Your transaction is complete! Press Enter to return to the main menu!")
-    except (ValueError, DecimalException, OSError) as e:
-        print(f"Error: {e}")
-    input()
-
-def remove():
-    try:
-        table_no = int(input("Table No: "))
-        if table_no not in tables:
-            raise ValueError("Invalid table number!")
-        amount_to_remove = parse_amount(input("Amount to Remove: "))
-        if tables[table_no] < amount_to_remove:
-            raise ValueError("The amount to remove cannot be greater than the current amount!")
-        save_balance(table_no, tables[table_no] - amount_to_remove)
-        print("Your transaction is complete! Press Enter to return to the main menu!")
-    except (ValueError, DecimalException, OSError) as e:
-        print(f"Error: {e}")
-    input()
-
-def check(file_record):
-    try:
-        with open(file_record) as file:
-            data = file.read().splitlines()
-        if len(data) > len(tables):
+def initialize(db):
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("CREATE TABLE IF NOT EXISTS balances (table_no INTEGER PRIMARY KEY, amount TEXT NOT NULL)")
+        db.execute("""CREATE TABLE IF NOT EXISTS transactions (
+            id INTEGER PRIMARY KEY, table_no INTEGER NOT NULL, occurred_at TEXT NOT NULL,
+            operation TEXT NOT NULL, amount TEXT NOT NULL, balance TEXT NOT NULL
+        )""")
+        if db.execute("SELECT 1 FROM balances LIMIT 1").fetchone():
+            return
+        try:
+            with open(os.path.join(SCRIPT_DIR, "record.txt")) as file:
+                amounts = [str(parse_amount(line.strip())) for line in file]
+        except FileNotFoundError:
+            amounts = []
+        if len(amounts) > TABLE_COUNT:
             raise ValueError("Too many tables in the record file.")
-        balances = [parse_amount(value) for value in data]
-        tables.update(enumerate(balances))
-    except FileNotFoundError:
-        update(file_record, tables)
-        print("First run! Record file created")
+        amounts.extend(["0"] * (TABLE_COUNT - len(amounts)))
+        db.executemany("INSERT INTO balances VALUES (?, ?)", enumerate(amounts))
 
-def save_balance(table_no, amount):
-    balances = tables.copy()
-    balances[table_no] = amount
-    update(os.path.join(SCRIPT_DIR, "record.txt"), balances)
-    tables[table_no] = amount
+def read_table():
+    table_no = int(input("Table No: "))
+    if table_no not in range(TABLE_COUNT):
+        raise ValueError("Invalid table number!")
+    return table_no
 
-def update(record_path, balances):
-    file = NamedTemporaryFile(mode="w", dir=os.path.dirname(os.path.abspath(record_path)), delete=False)
-    try:
-        with file:
-            for amount in balances.values():
-                file.write(f"{amount}\n")
-        os.replace(file.name, record_path)
-    finally:
-        if os.path.exists(file.name):
-            os.remove(file.name)
+def record_transaction(db, operation):
+    table_no = read_table()
+    amount = parse_amount(input(f"Amount to {operation}: "))
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        current, = db.execute("SELECT amount FROM balances WHERE table_no = ?", (table_no,)).fetchone()
+        balance = Decimal(current)
+        if operation == "Add":
+            balance += amount
+        else:
+            if amount > balance:
+                raise ValueError("The amount to remove cannot be greater than the current amount!")
+            balance -= amount
+        db.execute("UPDATE balances SET amount = ? WHERE table_no = ?", (str(balance), table_no))
+        db.execute(
+            "INSERT INTO transactions (table_no, occurred_at, operation, amount, balance) VALUES (?, ?, ?, ?, ?)",
+            (table_no, datetime.now().astimezone().isoformat(timespec="seconds"), operation, str(amount), str(balance)),
+        )
+    print("Your transaction is complete!")
+
+def show_history(db):
+    table_no = read_table()
+    print(f"Transaction history for Table {table_no}")
+    rows = db.execute(
+        "SELECT occurred_at, operation, amount, balance FROM transactions WHERE table_no = ? ORDER BY id",
+        (table_no,),
+    ).fetchall()
+    if not rows:
+        print("No transactions recorded for this table.")
+    for timestamp, operation, amount, balance in rows:
+        print(f"{timestamp} | {operation}: {amount} | Balance: {balance}")
 
 def show_menu():
     print("""
@@ -81,31 +86,38 @@ def show_menu():
     2) Add Account
     3) Remove Account
     4) Menu (QR)
+    5) View Table Transaction History
     Q) Exit
     """)
 
 def main():
-    record_path = os.path.join(SCRIPT_DIR, "record.txt")
     try:
-        check(record_path)
-    except (ValueError, OSError) as error:
+        with closing(sqlite3.connect(os.path.join(SCRIPT_DIR, "restaurant.db"))) as db:
+            initialize(db)
+            run_menu(db)
+    except (ValueError, OSError, sqlite3.Error) as error:
         print(f"Could not load table balances: {error}")
-        return
 
+def run_menu(db):
     while True:
         os.system("cls" if os.name == "nt" else "clear")
         show_menu()
         choice = input("Enter Operation Number: ").strip().lower()
 
         if choice == "1":
-            for table, amount in tables.items():
+            for table, amount in db.execute("SELECT table_no, amount FROM balances ORDER BY table_no"):
                 print(f"Account for Table {table}: {amount}")
             print("Your transaction is complete! Press Enter to return to the main menu!")
             input()
-        elif choice == "2":
-            add()
-        elif choice == "3":
-            remove()
+        elif choice in ("2", "3", "5"):
+            try:
+                if choice == "5":
+                    show_history(db)
+                else:
+                    record_transaction(db, "Add" if choice == "2" else "Remove")
+            except (ValueError, DecimalException, sqlite3.Error) as error:
+                print(f"Error: {error}")
+            input("Press Enter to return to the main menu!")
         elif choice == "4":
             qr = qrcode.QRCode(
                 version=1,

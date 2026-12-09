@@ -79,11 +79,33 @@ class ApplicationTests(unittest.TestCase):
             shutil.copyfile(BUILDS / "Restaurant/payment.py", script)
             self.run_cli(script, "2", "1", "0.1", "", "2", "1", "0.2", "",
                          "3", "1", "-2", "", "2", "1", "NaN", "", "q")
+            self.assertIn("Account for Table 1: 0.3", self.run_cli(script, "1", "", "q"))
+            history = self.run_cli(script, "5", "1", "", "q")
+            self.assertEqual(history.count(" | Add:"), 2)
+            self.assertNotIn(" | Remove:", history)
+
+    def test_invalid_legacy_balance_file_is_preserved(self):
+        with tempfile.TemporaryDirectory() as directory:
+            script = Path(directory) / "payment.py"
+            shutil.copyfile(BUILDS / "Restaurant/payment.py", script)
             record = script.with_name("record.txt")
-            self.assertEqual(record.read_text().splitlines()[1], "0.3")
             record.write_text("invalid\n")
             self.assertIn("Could not load", self.run_cli(script, "q"))
             self.assertEqual(record.read_text(), "invalid\n")
+
+    def test_table_history_survives_restart_and_stays_separate(self):
+        with tempfile.TemporaryDirectory() as directory:
+            script = Path(directory) / "payment.py"
+            shutil.copyfile(BUILDS / "Restaurant/payment.py", script)
+            script.with_name("record.txt").write_text("0\n10.50\n")
+            self.assertIn("No transactions recorded", self.run_cli(script, "5", "1", "", "q"))
+            self.run_cli(script, "2", "1", "2.25", "", "2", "2", "8", "", "3", "1", "1.20", "",
+                         "3", "1", "100", "", "q")
+            history = self.run_cli(script, "5", "1", "", "q")
+            entries = [line.split(" | ", 1)[1] for line in history.splitlines() if " | " in line]
+            self.assertEqual(entries, ["Add: 2.25 | Balance: 12.75", "Remove: 1.20 | Balance: 11.55"])
+            self.assertIn("Add: 8 | Balance: 8", self.run_cli(script, "5", "2", "", "q"))
+            self.assertIn("Invalid table number", self.run_cli(script, "5", "20", "", "q"))
 
     def test_triangle_accepts_any_side_order_and_rejects_degenerate_sides(self):
         self.assertIn("One angle", self.run_cli(MATH / "triangle.py", "5", "3", "4"))
