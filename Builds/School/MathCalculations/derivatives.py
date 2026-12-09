@@ -1,8 +1,45 @@
-import sympy as sym 
+import ast
+import operator
 
-x = sym.Symbol('x')
+import sympy as sym
 
-f = input("Enter a function in terms of x: ")
 
-derivative = sym.diff(f, x)
-print(derivative)
+operations = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.Pow: operator.pow,
+    ast.Mod: operator.mod,
+}
+constants = {"pi": sym.pi, "E": sym.E, "I": sym.I, "oo": sym.oo}
+
+
+def expression(node):
+    if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+        return sym.sympify(node.value)
+    if isinstance(node, ast.Name):
+        return constants.get(node.id, sym.Symbol(node.id))
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+        value = expression(node.operand)
+        return -value if isinstance(node.op, ast.USub) else value
+    if isinstance(node, ast.BinOp) and type(node.op) in operations:
+        return operations[type(node.op)](expression(node.left), expression(node.right))
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and not node.keywords:
+        name = node.func.id
+        function = getattr(sym, name, None)
+        if name == "sqrt":
+            function = sym.sqrt
+        elif not isinstance(function, sym.FunctionClass):
+            function = sym.Function(name)
+        return function(*(expression(arg) for arg in node.args))
+    raise ValueError("Expected a mathematical expression")
+
+
+if __name__ == "__main__":
+    formula = input("Enter a function in terms of x: ").strip()
+    try:
+        parsed = ast.parse(formula.replace("^", "**"), mode="eval")
+        print(sym.diff(expression(parsed.body), sym.Symbol("x")))
+    except (SyntaxError, ValueError, TypeError, ArithmeticError):
+        print("Please enter a valid mathematical expression in x.")

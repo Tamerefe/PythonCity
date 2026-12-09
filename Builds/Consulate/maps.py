@@ -1,97 +1,103 @@
 import pycountry
 from countryinfo import CountryInfo
-from pytrends.request import TrendReq
 import plotly.express as px
 import pandas as pd
 import requests
-from bs4 import BeautifulSoup
+from xml.etree import ElementTree
+from urllib.parse import quote
+from geopy.exc import GeocoderServiceError
 import webbrowser
 from geopy.geocoders import Nominatim
 
 def get_current(countryname):
     try:
         country = pycountry.countries.lookup(countryname)
-        current = pycountry.currencies.get(numeric=country.numeric)
-        return f"{country.name} uses the {current.name} currency."
-    except LookupError:
-        return "Country not found."
+        info = CountryInfo(country.alpha_2).info()
+        codes = info.get("currencies") or []
+        if not codes:
+            return "Currency information unavailable."
+        names = []
+        for code in codes:
+            currency = pycountry.currencies.get(alpha_3=code)
+            names.append(currency.name if currency else code)
+        return f"{country.name} uses {', '.join(names)}."
+    except (LookupError, ValueError):
+        return "Country or currency information unavailable."
 
 def get_details(countryname):
-    country = CountryInfo(countryname)
-    details = {
-        "Country": country.info().get("name"),
-        "Capital": country.capital(),
-        "Population": country.info().get("population"),
-        "Area": country.area(),
-        "Borders": country.borders(),
-        "Timezones": country.timezones(),
-        "Currencies": country.currencies(),
-        "Languages": country.languages(),
-        "Region": country.region(),
-        "Subregion": country.subregion(),
-        "Demonym": country.demonym(),
-        "Native Name": country.native_name(),
-        "Calling Codes": country.calling_codes(),
-        "Lat, Long": country.latlng(),
-        "Translations": country.translations(),
-        "Alt Spellings": country.alt_spellings(),
-        "Wikipedia": country.wiki(),
-        "ISO Codes": country.iso(),
-        "Internet TLD": country.tld()
+    try:
+        info = CountryInfo(countryname).info()
+    except (LookupError, ValueError):
+        return "Country not found."
+    fields = {
+        "Country": "name", "Capital": "capital", "Population": "population",
+        "Area": "area", "Borders": "borders", "Timezones": "timezones",
+        "Currencies": "currencies", "Languages": "languages", "Region": "region",
+        "Subregion": "subregion", "Demonym": "demonym", "Native Name": "nativeName",
+        "Calling Codes": "callingCodes", "Lat, Long": "latlng", "Translations": "translations",
+        "Alt Spellings": "altSpellings", "Wikipedia": "wiki", "ISO Codes": "ISO", "Internet TLD": "tld",
     }
-    return details
+    return {label: info.get(key) for label, key in fields.items()}
 
 def find_country(countryname):
-    country = CountryInfo(countryname).name()
-    data = pd.DataFrame({'Country': [country], 'Values': [100]})
-    fig = px.choropleth(data, locations='Country', locationmode='country names', color='Values', color_continuous_scale='Inferno', title=f'Country Map Highlighting {country}')
+    try:
+        country = pycountry.countries.lookup(countryname)
+    except (LookupError, ValueError):
+        print("Country not found.")
+        return
+    data = pd.DataFrame({'Country': [country.alpha_3], 'Values': [100]})
+    fig = px.choropleth(data, locations='Country', color='Values', color_continuous_scale='Inferno', title=f'Country Map Highlighting {country.name}')
     fig.show()
 
 def open_map(location):
-    webbrowser.open('https://www.google.com/maps/place/' + location)
+    webbrowser.open('https://www.google.com/maps/place/' + quote(location, safe=""))
+
+def fetch_service(url, params):
+    try:
+        return requests.get(url, params=params, timeout=10)
+    except requests.Timeout:
+        return requests.get(url, params=params, timeout=(10, 20))
 
 def region_search(region):
-    pytrends = TrendReq()
-    trending = pytrends.trending_searches(pn=region)
-    return trending
+    try:
+        country = pycountry.countries.lookup(region.replace("_", " "))
+    except (LookupError, ValueError):
+        return "Region not found."
+    try:
+        response = fetch_service("https://trends.google.com/trending/rss", {"geo": country.alpha_2})
+        response.raise_for_status()
+        root = ElementTree.fromstring(response.content)
+    except (requests.RequestException, ElementTree.ParseError):
+        return "Trend information unavailable."
+    return "\n".join(title.text for title in root.findall("./channel/item/title") if title.text) or "No trends found."
 
 def get_weather(city):
-    def convert_temperature(value, from_unit, to_unit):
-        if from_unit == "f":
-            if to_unit == "c":
-                return (value - 32) * 5/9
-            elif to_unit == "k":
-                return (value - 32) * 5/9 + 273.15
-        elif from_unit == "c":
-            if to_unit == "f":
-                return value * 9/5 + 32
-            elif to_unit == "k":
-                return value + 273.15
-        elif from_unit == "k":
-            if to_unit == "f":
-                return (value - 273.15) * 9/5 + 32
-            elif to_unit == "c":
-                return value - 273.15
-        return None
-
-    formated_city = city.replace(" ", "+")
-    url = f"https://www.google.com/search?q=weather+in+{formated_city}"
-    response = requests.get(url)
-    soup = BeautifulSoup(response.text, "html.parser")
-    temperature = soup.find("div", class_="BNeawe iBp4i AP7Wnd").text
-    temp_value = float(temperature[:-2])
-    temp_unit = temperature[-1].lower()
-    temp_in_k = convert_temperature(temp_value, temp_unit, "k")
-    temp_in_f = convert_temperature(temp_value, temp_unit, "f")
-    return f"The temperature in {city} is {temp_value}°{temp_unit.upper()} {temp_in_k:.2f}°K {temp_in_f:.2f}°F"
+    try:
+        lookup = fetch_service("https://geocoding-api.open-meteo.com/v1/search", {"name": city, "count": 1})
+        lookup.raise_for_status()
+        places = lookup.json().get("results")
+        if not places:
+            return "Location not found."
+        place = places[0]
+        forecast = fetch_service("https://api.open-meteo.com/v1/forecast",
+                                 {"latitude": place["latitude"], "longitude": place["longitude"],
+                                  "current": "temperature_2m"})
+        forecast.raise_for_status()
+        celsius = float(forecast.json()["current"]["temperature_2m"])
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        return "Weather information unavailable."
+    return (f"The temperature in {city} is {celsius:g}\N{DEGREE SIGN}C "
+            f"{celsius + 273.15:.2f} K {celsius * 9/5 + 32:.2f}\N{DEGREE SIGN}F (Open-Meteo).")
 
 def get_zip(place):
-    geo = Nominatim(user_agent="myGeocoder")
-    location = geo.geocode(place)
-    if location:
-        return location
-    else:
+    geo = Nominatim(user_agent="PythonCity-Consulate")
+    try:
+        location = geo.geocode(place, addressdetails=True, timeout=10)
+    except GeocoderServiceError:
+        return "Postal code lookup unavailable."
+    if location is None:
         return "Location not found"
+    return location.raw.get("address", {}).get("postcode", "Postal code not found.")
 
 def plot_gdp_map():
     data = {

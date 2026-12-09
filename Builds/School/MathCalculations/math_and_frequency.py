@@ -17,8 +17,6 @@ def modulus(x, y):
     return x % y
 
 def floor_division(x, y):
-    if y == 0:
-        return "Error: Division by zero"
     return x // y
 
 def get_number(prompt):
@@ -37,7 +35,7 @@ def get_operation():
         print("Invalid operation. Please choose from +, -, *, /, **, %, //.")
 
 def check_frequency(fr):
-    if 20 < fr <= 20000:
+    if 20 <= fr <= 20000:
         return "Audio Frequency"
     elif 30000 <= fr <= 300000000:
         return "Radio Frequency"
@@ -48,22 +46,16 @@ a = get_number("Enter the first number: ")
 b = get_number("Enter the second number: ")
 c = get_operation()
 
-if c == "+":
-    print("Result:", adding(a, b))
-elif c == "-":
-    print("Result:", subtract(a, b))
-elif c == "*":
-    print("Result:", multiply(a, b))
-elif c == "/":
-    print("Result:", dividing(a, b))
-elif c == "**":
-    print("Result:", power(a, b))
-elif c == "%":
-    print("Result:", modulus(a, b))
-elif c == "//":
-    print("Result:", floor_division(a, b))
-else:
-    print("Invalid operation")
+operations = {
+    "+": adding, "-": subtract, "*": multiply, "/": dividing,
+    "**": power, "%": modulus, "//": floor_division,
+}
+try:
+    print("Result:", operations[c](a, b))
+except ZeroDivisionError:
+    print("Error: Division by zero")
+except OverflowError:
+    print("Error: Result is too large")
 
 try:
     fr = float(input("Enter the frequency: "))

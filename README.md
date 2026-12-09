@@ -40,7 +40,7 @@
   `pip install plotly `
   `pip install pycountry `
   `pip install geopy `
-  `pip install pytrends `
+  `pip install requests`
   <br>
 
 ## Bot

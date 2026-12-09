@@ -9,8 +9,8 @@ def exec_script(relative_path):
     try:
         # Run with the script's directory as its CWD
         cwd = os.path.dirname(script_path)
-        subprocess.run([sys.executable, script_path], cwd=cwd)
-    except Exception as e:
+        subprocess.run([sys.executable, script_path], cwd=cwd, check=True)
+    except (OSError, subprocess.CalledProcessError) as e:
         print(f"Error running application: {e}")
         input("Press Enter to continue...")
 
@@ -93,7 +93,7 @@ def math_calculations_menu():
     elif choice == '8':
         exec_script('Builds/School/MathCalculations/triangle.py')
     else:
-        print("Invalid choice. Returning to school menu.")
+        print("Invalid choice. Returning to main menu.")
 
 if __name__ == "__main__":
     while True:

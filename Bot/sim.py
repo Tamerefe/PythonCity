@@ -117,7 +117,7 @@ class LifeSimulation:
         # Generate random events
         event = random.choice(events)
         self.process_event(event)
-        return True
+        return self.character.is_alive()
     
     def process_event(self, event):
         description, health_change, money_change, happiness_change, intelligence_change, social_change, career_change, strength_change, hobby_change = event

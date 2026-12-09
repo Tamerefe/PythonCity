@@ -8,11 +8,10 @@ countryinfo
 plotly
 pycountry
 geopy
-pytrends
 termcolor
-beautifulsoup4
 requests
 pandas
 pillow
 python-barcode
 rich
+colorama

@@ -1,6 +1,7 @@
 import emoji
 import random
-import sys
+import requests
+from urllib.parse import quote
 import pkgutil
 import importlib.util
 
@@ -14,7 +15,7 @@ if not hasattr(pkgutil, 'find_loader'):
             return None
     pkgutil.find_loader = find_loader
 
-from imdb import IMDb
+from imdb import IMDb, IMDbError
 
 def movielist():
     print("Current Movie List:")
@@ -62,28 +63,57 @@ def guess_movie_from_emojis():
         print(f"Wrong! The correct answer was {movie}.")
 
 def get_movie_info():
-    ia = IMDb()
-    moviename = input("Enter the movie name: ")
-    movies = ia.search_movie(moviename)
-
-    if movies:
+    moviename = input("Enter the movie name: ").strip()
+    if not moviename:
+        print("Enter a movie title.")
+        return
+    try:
+        ia = IMDb()
+    except IMDbError:
+        # Recent Cinemagoer versions require a populated local database.
+        query = quote(moviename, safe="")
+        try:
+            response = requests.get(f"https://v3.sg.media-imdb.com/suggestion/x/{query}.json", timeout=10)
+            response.raise_for_status()
+            matches = response.json().get("d") or []
+            movie = next((item for item in matches if item.get("id", "").startswith("tt")), None)
+        except (requests.RequestException, ValueError):
+            print("Movie information is unavailable.")
+            return
+        if movie:
+            print("Title:", movie.get("l", moviename))
+            print("Year:", movie.get("y", "Unavailable"))
+            print("Cast:", movie.get("s", "Unavailable"))
+            print("IMDb URL:", f"https://www.imdb.com/title/{movie['id']}/")
+        else:
+            print("Movie not found")
+        return
+    try:
+        movies = ia.search_movie(moviename)
+        if not movies:
+            print("Movie not found")
+            return
         movie = movies[0]
         ia.update(movie)
-        directors = movie.get('directors')
-        if directors:
-            print("Directors:", ", ".join(str(director) for director in directors))
-            print("Genres:", ", ".join(str(genre) for genre in movie.get('genres')))
-            print("Plot:", movie.get('plot')[0])
-            print("Year:", movie.get('year'))
-            print("Rating:", movie.get('rating'))
-            print("Runtime:", movie.get('runtimes')[0], "minutes")
-            print("Languages:", ", ".join(str(language) for language in movie.get('languages')))
-            print("Top 250 rank:", movie.get('top 250 rank'))
-            print("Production companies:", ", ".join(str(company) for company in movie.get('production companies')))
-            print("IMDb URL:", ia.get_imdbURL(movie))
-            print("Cast:", ", ".join(str(actor) for actor in movie.get('cast')))
-    else:
-        print("Movie not found")
+    except IMDbError:
+        print("Movie information is unavailable.")
+        return
+
+    def listing(key):
+        return ", ".join(map(str, movie.get(key) or [])) or "Unavailable"
+
+    print("Directors:", listing("director"))
+    print("Genres:", listing("genres"))
+    print("Plot:", (movie.get("plot") or ["Unavailable"])[0])
+    print("Year:", movie.get("year") or "Unavailable")
+    print("Rating:", movie.get("rating", "Unavailable"))
+    runtimes = movie.get("runtimes")
+    print("Runtime:", f"{runtimes[0]} minutes" if runtimes else "Unavailable")
+    print("Languages:", listing("languages"))
+    print("Top 250 rank:", movie.get("top 250 rank") or "Unavailable")
+    print("Production companies:", listing("production companies"))
+    print("IMDb URL:", ia.get_imdbURL(movie))
+    print("Cast:", listing("cast"))
 
 def main_menu():
     while True:

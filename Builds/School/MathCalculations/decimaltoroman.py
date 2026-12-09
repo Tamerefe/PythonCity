@@ -6,10 +6,15 @@ def decimal(num):
         (10, 'X'), (9, 'IX'), (5, 'V'), (4, 'IV'), (1, 'I')
     ]
     for value, numeral in roman_numerals:
-        while num >= value:
-            roman += numeral
-            num -= value
+        count, num = divmod(num, value)
+        roman += numeral * count
     return roman
 
-decimaln = int(input("Enter a number: "))
-print (decimal(decimaln))
+try:
+    decimaln = int(input("Enter a number from 1 to 3999: "))
+    if not 1 <= decimaln <= 3999:
+        raise ValueError
+except ValueError:
+    print("Please enter a whole number from 1 to 3999.")
+else:
+    print(decimal(decimaln))

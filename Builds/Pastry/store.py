@@ -80,11 +80,13 @@ print("\n{:{align}{width}}\n".format(f'{myColors.LightBlue}MyCakeStore{myColors.
 
 try:
     customer = int(input(f"{myColors.LightGreen}Daily Customer Count: {myColors.ResetAll}"))
+    if customer < 0:
+        raise ValueError
     if customer > 4000:
         print(f"{myColors.LightRed}We can't fit that many people in the shop.{myColors.ResetAll} This shop can accommodate a {myColors.LightYellow}maximum of 4000 people per day{myColors.ResetAll}")
         customer = 4000
 except ValueError:
-    print(f"{myColors.LightRed}This is not a number!{myColors.ResetAll} but don't worry, our daily average {myColors.LightMagenta}number of customers is 160, {myColors.LightGreen}I accept this value.{myColors.ResetAll}")
+    print(f"{myColors.LightRed}Enter a non-negative whole number!{myColors.ResetAll} but don't worry, our daily average {myColors.LightMagenta}number of customers is 160, {myColors.LightGreen}I accept this value.{myColors.ResetAll}")
     customer = 160
 
 for nb in range(customer):
@@ -95,7 +97,6 @@ for nb in range(customer):
                  nub, round(nub / 1.8, 2), round(nub / 5))
     customerList.append(cstm)
 
-spcust = randrange(customer)
 
 totalMoney += earnMoney - costMoney
 totalMoney -= 1241.33 * customer / 100
@@ -107,6 +108,9 @@ with Progress() as progress:
     while not progress.finished:
         progress.update(task, advance=1)
         time.sleep(0.1)
-os.system("cls")
-print(f"{myColors.LightYellow}\nToday's Special Customer is:\n{myColors.ResetAll}", customerList[spcust])
+os.system("cls" if os.name == "nt" else "clear")
+if customerList:
+    print(f"{myColors.LightYellow}\nToday's Special Customer is:\n{myColors.ResetAll}", customerList[randrange(customer)])
+else:
+    print("No customers today.")
 print(f"{myColors.LightCyan}Total Money:{myColors.ResetAll}", totalMoney, f"{myColors.LightGreen}${myColors.ResetAll}")

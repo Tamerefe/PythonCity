@@ -1,14 +1,13 @@
 allNumb = []
 
-try:
-    numb = int(input("How many numbers do you want to compare: "))
-except ValueError:
-    print("Idiot I'll give you a chance again write the number my boy")
+while True:
     try:
         numb = int(input("How many numbers do you want to compare: "))
+        if numb > 0:
+            break
     except ValueError:
-        print("BB beybi")
-    exit()
+        pass
+    print("Please enter a positive whole number.")
 
 for nb in range(1, numb + 1):
     try:
@@ -28,4 +27,4 @@ else:
 
 print("Largest of the given numbers = ",maxi,
 "\nSmallest of the given numbers = ",mini,
-"\nThe difference between them (x) = ",timis)
+"\nThe ratio of largest to smallest = ",timis)
