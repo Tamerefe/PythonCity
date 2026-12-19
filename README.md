@@ -1,63 +1,106 @@
-## Builds
+![PythonCity — sinema, restoran, kütüphane, pastane, veteriner kliniği, okul, konsolosluk ve MyLifeSim robotunun yer aldığı şehir meydanı](docs/images/pythoncity.png)
 
-- **Restaurant** - An application for managing restaurant orders, menus, and reservations.
-  `pip install qrcode[pil] `
-  <br>
+<p align="center">
+  PythonCity, sekiz Python uygulamasını tek bir terminal menüsünde bir araya getirir.<br>
+  Film tahmin et, bir pastane işlet, hava durumuna bak veya MyLifeSim’de bir yıl ilerle.
+</p>
 
-- **Library** - A library management system for tracking books, borrowers, and due dates and on correcting grammer errors.
-  `pip install textblob `
-  <br>
+<p align="center">
+  <a href="https://github.com/Tamerefe/PythonCity/actions/workflows/tests.yml"><img alt="GitHub Actions testleri" src="https://github.com/Tamerefe/PythonCity/actions/workflows/tests.yml/badge.svg?branch=main"></a>
+  <img alt="Python 3.12 ile test edildi" src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&amp;logoColor=white">
+  <a href="LICENSE.md"><img alt="MIT lisansı" src="https://img.shields.io/badge/Lisans-MIT-16836b"></a>
+</p>
 
-- **Pastry** - An application simulating a food store. Users can browse different types of food and place orders.
-  <br>
+<p align="center">
+  <a href="#uygulamalar">Uygulamalar</a> ·
+  <a href="#kurulum">Kurulum</a> ·
+  <a href="#restoran">Restoran</a> ·
+  <a href="#kütüphane">Kütüphane</a> ·
+  <a href="#testler">Testler</a>
+</p>
 
-- **Veterinary** - An application for managing animals information and A calculator that converts a dog's or cat's age into human years. Useful for understanding a pet's age in terms of human lifespan.
-  <br>
+## Uygulamalar
 
-- **School** - Application to calculate grades and academic scores using the letter method. Can be used in educational environments or evaluation processes. - Accessing information about elements in the periodic table. Useful for chemistry studies and research.
-  `pip install periodictable`
+| Menü | Neler yapabilirsin? |
+| --- | --- |
+| [1 · Cinema](Builds/Cinema/cinema.py) | Emojilerden film tahmin et, IMDb’de film ara veya örnek bilet listesini gör. |
+| [2 · Restaurant](Builds/Restaurant/payment.py) | 0–19 arasındaki 20 masanın bakiyelerini ve işlem geçmişini takip et. |
+| [3 · Library](Builds/Library/lib.py) | Kitap bağışla, ödünç ver, iade al veya çalışma kronometresini aç. |
+| [4 · Pastry](Builds/Pastry/store.py) | Günlük müşteri sayısını gir. Simülasyonun seçtiği müşteriyi ve gün sonu kazancını gör. |
+| [5 · Veterinary](Builds/Veterinary/animal.py) | Hayvan kayıtlarını düzenle ve altı hayvan türü için insan yaşına göre yaklaşık yaş hesapla. |
+| [6 · School](Builds/School) | Harf notu hesapla, periyodik tabloda element ara veya sekiz matematik aracından birini seç. |
+| [7 · Consulate](Builds/Consulate/maps.py) | Ülke ve para birimi bilgilerine bak, harita aç, hava durumunu, arama trendlerini ve posta kodlarını sorgula. |
+| [8 · Bot](Bot/sim.py) | MyLifeSim’de Enter ile bir yıl ilerle. Rastgele olayların sağlık, para ve mutluluk üzerindeki etkisini izle. |
 
-      ## MathCalculations
-      - A simple calculator for performing basic arithmetic operations.
-      - An application for calculation palindrome
-      - A tool for finding the maximum and minimum numbers within a given set of numbers. Useful for data analysis.
-      - A tool used to calculate derivatives in math method
-      ```pip install sympy```
-      - A tool for finding a specific element or the first few elements of the Fibonacci sequence. The Fibonacci sequence is a mathematical series where each number is the sum of the two preceding ones.
-      - A tool integral of a logarithmich function
-      - A tool for finding triangle details
-      - A tool decimal number to roman number converter
+Çevrimiçi film araması, hava durumu, Google Trends ve posta kodu sorguları internet bağlantısı kullanır. Ana menüden çıkmak için `0` gir.
 
-  <br>
+## Kurulum
 
-- **Cinema** - This program finds the details for selecting movies and series and "Emoji Movies" is a fun and interactive guessing game where players use emoji clues to identify famous movies. Each set of emojis represents a film's title, plot, or iconic elements, challenging players' creativity and movie knowledge. Perfect for movie enthusiasts and casual players alike, this game combines the simplicity of emojis with the excitement of a movie trivia challenge. Test your skills, compete with friends, and see who’s the ultimate cinephile! 🎬✨
-  `pip install emoji`  
-  `pip install IMDbPY`
-  <br>
+Python 3.12 ve Git ile başlayabilirsin. Menülerin dili İngilizce. Kütüphane için Python kurulumunda Tkinter da bulunmalı.
 
-- **Consulate** - A tool for retrieving information about countries. Can be used for geographical and statistical analysis.
-  `pip install countryinfo `
-  `pip install plotly `
-  `pip install pycountry `
-  `pip install geopy `
-  `pip install requests`
-  <br>
+```bash
+git clone https://github.com/Tamerefe/PythonCity.git
+cd PythonCity
+```
 
-## Bot
+**Windows · PowerShell**
 
-- **MyLifeSim** is a life simulation game where players can experience the journey of a character from birth to adulthood. Players make decisions that affect various aspects of their character's life, including health, money, happiness, intelligence, social skills, career experience, physical strength, and hobby skills.
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe Main/main.py
+```
 
-## Features
+<details>
+<summary><strong>macOS ve Linux</strong></summary>
 
-- **Randomized Character Creation**: Characters are created with random attributes, gender, and country.
-- **Dynamic Life Events**: Experience a variety of life events that can positively or negatively impact your character.
-- **Attribute Management**: Manage and balance different attributes to ensure your character's well-being and success.
-- **Aging System**: Characters age over time, and players must adapt to new challenges and opportunities.
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python Main/main.py
+```
 
-## How to Play
+</details>
 
-1. Start the game.
-2. Create your character with randomized attributes.
-3. Make decisions and experience life events as your character ages.
-4. Manage your character's attributes to keep them healthy, happy, and successful.
-5. Continue playing until your character's life comes to an end.
+Ana menüde uygulamanın numarasını yazıp Enter’a bas. İlk deneme için **6 → 2 → 8** yoluyla üçgen aracını aç. Kenarları sırasıyla `5`, `3` ve `4` girdiğinde araç üçgenin dik açılı ve çeşitkenar olduğunu, çevresinin de 12 olduğunu gösterir.
+
+## Restoran
+
+**2 · Restaurant → 5 · View Table Transaction History**
+
+Bir masa seçerek her işlemin saatini, eklenen veya düşülen tutarı ve işlemden sonraki bakiyeyi görebilirsin. Aşağıdaki örnekte 7 numaralı masaya iki kalem ekleniyor. Hesaptan 50,00 düşüldüğünde 120,50 kalıyor.
+
+![7 numaralı masanın işlem geçmişinde 125,50 ve 45,00 ekleme, 50,00 düşme ve 120,50 bakiye](docs/images/restaurant.png)
+
+Aynı örneği denemek için boş bir masa seç. **2 · Add Account** ile önce `125.50`, ardından `45.00` ekle. **3 · Remove Account** ile `50.00` düş. **5** ile geçmişi açıp aynı masa numarasını gir.
+
+Restoran ilk açılışta `record.txt` dosyasındaki bakiyeleri `Builds/Restaurant/restaurant.db` dosyasına aktarır. Bundan sonraki işlemleri bakiyeleriyle birlikte SQLite’a kaydeder.
+
+## Kütüphane
+
+**3 · Library → 8 · List Borrowed Books**
+
+Ödünçteki kitaplar en yakın teslim tarihinden başlayarak sıralanır. Her satırda kayıt numarası, kitap, yazar, okuyucu ve iki tarih bulunur.
+
+![Ada’nın ödünç aldığı Dune ve Ece’nin ödünç aldığı 1984 için kayıt numaraları ve teslim tarihleri](docs/images/library.png)
+
+**9 · Return a Book** seçeneğinde iade etmek istediğin kaydın numarasını gir. Örnekte `1` girersen *Dune* yeniden rafa eklenir. Aynı kitabın birden çok kopyası ödünçteyse her kopyayı kendi kayıt numarasıyla ayrı ayrı iade edebilirsin.
+
+Kitaplar ve ödünç kayıtları `Builds/Library/Books/booklist.db` dosyasında saklanır. Yeni kitapların barkodları `Books/Barcode/by-book/` altında oluşturulur.
+
+> Görsellerdeki terminal çıktıları örnek verilerle alınmış, okunabilirlik için renklendirilmiştir.
+
+## Testler
+
+Proje dizininde Windows için aşağıdaki komutu çalıştır. macOS veya Linux’ta sanal ortam etkinken `python -m unittest discover -s tests -v` kullan.
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+[GitHub Actions](.github/workflows/tests.yml) her pull request’te ve `main` dalına her gönderimde testleri Windows üzerinde Python 3.12 ile çalıştırır. [Regresyon testleri](tests/test_regressions.py) geçici kayıtlarla çalışır. [Zaman aşımı testleri](tests/test_service_retries.py) ağ isteklerini taklit ederek yeniden deneme davranışını doğrular.
+
+## Lisans
+
+[MIT](LICENSE.md) · B. Tamer Akipek
