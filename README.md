@@ -1,8 +1,9 @@
 ![PythonCity — sinema, restoran, kütüphane, pastane, veteriner kliniği, okul, konsolosluk ve MyLifeSim robotunun yer aldığı şehir meydanı](docs/images/pythoncity.png)
 
 <p align="center">
-  PythonCity, sekiz Python uygulamasını tek bir terminal menüsünde bir araya getirir.<br>
-  Film tahmin et, bir pastane işlet, hava durumuna bak veya MyLifeSim’de bir yıl ilerle.
+  <strong>PythonCity · Sahil Mahallesi</strong><br>
+  Sekiz uygulamayı tek bir piksel haritada keşfet. Sinemaya uğra, bir kitabı ödünç al<br>
+  ya da meydandaki robota tıklayıp MyLifeSim’de bir yıl ilerle.
 </p>
 
 <p align="center">
@@ -12,12 +13,30 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Tamerefe/PythonCity/releases/latest/download/PythonCity-Windows-x64.zip"><strong>Windows x64 için indir</strong></a> ·
+  <a href="https://github.com/Tamerefe/PythonCity/releases">Sürümler</a> ·
   <a href="#uygulamalar">Uygulamalar</a> ·
-  <a href="#kurulum">Kurulum</a> ·
-  <a href="#restoran">Restoran</a> ·
-  <a href="#kütüphane">Kütüphane</a> ·
+  <a href="#kurulum">Kaynak koddan çalıştır</a> ·
   <a href="#testler">Testler</a>
 </p>
+
+## İlk tur
+
+Windows’ta **PythonCity-Windows-x64.zip** dosyasının tamamını yazma iznin olan bir klasöre çıkar ve **PythonCity.cmd** dosyasına çift tıkla. Python ve gerekli paketler arşive dahildir. İlk açılışta şehir Türkçe başlar.
+
+![PythonCity’nin PyQt5 ana menüsünde pastane seçiliyken sahil mahallesi](docs/images/city-menu.png)
+
+Bir binanın üzerine geldiğinde alt çubukta o mekânın işlevini görürsün. İçeri girmek için tıkla. Açılan pencerede yanıtını alt satıra yazıp **Enter**’a bas. **Şehre dön** açık uygulamayı kapatır.
+
+| Kontrol | İşlev |
+| --- | --- |
+| **1–8** | Numarasıyla bir mekân aç |
+| **Tab** / **Shift+Tab** | Mekânlar arasında ileri veya geri gez |
+| **Enter** | Seçtiğin mekâna gir |
+| **Vapur** / **Ctrl+L** | Türkçe ve İngilizce arasında geçiş yap |
+| **Esc** | Uygulamadan haritaya dön veya haritadayken çık |
+
+Sağ alttaki turist vapurunun üzerinde hedef dil yazar. Vapur iskeleye yanaşınca yolcular iner, tabelalar ve açıklamalar değişir. Dil tercihin bilgisayarda saklanır ve sonraki açılışta da kullanılır.
 
 ## Uygulamalar
 
@@ -32,11 +51,27 @@
 | [7 · Consulate](Builds/Consulate/maps.py) | Ülke ve para birimi bilgilerine bak, harita aç, hava durumunu, arama trendlerini ve posta kodlarını sorgula. |
 | [8 · Bot](Bot/sim.py) | MyLifeSim’de Enter ile bir yıl ilerle. Rastgele olayların sağlık, para ve mutluluk üzerindeki etkisini izle. |
 
-Çevrimiçi film araması, hava durumu, Google Trends ve posta kodu sorguları internet bağlantısı kullanır. Ana menüden çıkmak için `0` gir.
+**Okulda ilk deneme** için **6 → 2 → 8** yoluyla üçgen aracını aç. Kenarları sırasıyla `5`, `3` ve `4` gir. Araç, üçgenin dik açılı ve çeşitkenar olduğunu, çevresinin de 12 olduğunu gösterir.
+
+<details>
+<summary>Okuldaki sekiz matematik aracı</summary>
+
+1. Romen rakamlarına dönüştürme
+2. Sembolik türev
+3. Fibonacci dizisi
+4. Logaritmik integral
+5. Hesap makinesi ve frekans sınıflandırma
+6. En büyük ve en küçük sayı
+7. Palindrom kontrolü
+8. Üçgenin türü, açı kontrolü ve çevresi
+
+</details>
+
+Çevrimiçi film araması, haritalar, hava durumu, Google Trends ve posta kodu sorguları internet bağlantısı kullanır. Sağlayıcılardan gelen film adları ve ülke bilgileri özgün dillerinde görünebilir.
 
 ## Kurulum
 
-Python 3.12 ve Git ile başlayabilirsin. Menülerin dili İngilizce. Kütüphane için Python kurulumunda Tkinter da bulunmalı.
+Python 3.12 ve Git ile başlayabilirsin. Kütüphane için Python kurulumunda Tkinter da bulunmalı.
 
 ```bash
 git clone https://github.com/Tamerefe/PythonCity.git
@@ -63,11 +98,11 @@ python Main/main.py
 
 </details>
 
-Ana menüde uygulamanın numarasını yazıp Enter’a bas. İlk deneme için **6 → 2 → 8** yoluyla üçgen aracını aç. Kenarları sırasıyla `5`, `3` ve `4` girdiğinde araç üçgenin dik açılı ve çeşitkenar olduğunu, çevresinin de 12 olduğunu gösterir.
+Klasik terminal menüsü için başlatma komutuna `--cli` ekle. Windows paketinde PowerShell üzerinden `.\PythonCity.cmd --cli` çalıştırabilirsin.
 
 ## Restoran
 
-**2 · Restaurant → 5 · View Table Transaction History**
+**2 · Restoran → 5 · Masa işlem geçmişini göster**
 
 Bir masa seçerek her işlemin saatini, eklenen veya düşülen tutarı ve işlemden sonraki bakiyeyi görebilirsin. Aşağıdaki örnekte 7 numaralı masaya iki kalem ekleniyor. Hesaptan 50,00 düşüldüğünde 120,50 kalıyor.
 
@@ -79,17 +114,21 @@ Restoran ilk açılışta `record.txt` dosyasındaki bakiyeleri `Builds/Restaura
 
 ## Kütüphane
 
-**3 · Library → 8 · List Borrowed Books**
+**3 · Kütüphane → 8 · Ödünçteki kitapları göster**
 
 Ödünçteki kitaplar en yakın teslim tarihinden başlayarak sıralanır. Her satırda kayıt numarası, kitap, yazar, okuyucu ve iki tarih bulunur.
 
 ![Ada’nın ödünç aldığı Dune ve Ece’nin ödünç aldığı 1984 için kayıt numaraları ve teslim tarihleri](docs/images/library.png)
 
-**9 · Return a Book** seçeneğinde iade etmek istediğin kaydın numarasını gir. Örnekte `1` girersen *Dune* yeniden rafa eklenir. Aynı kitabın birden çok kopyası ödünçteyse her kopyayı kendi kayıt numarasıyla ayrı ayrı iade edebilirsin.
+**9 · Kitap iade et** seçeneğinde iade etmek istediğin kaydın numarasını gir. Örnekte `1` girersen *Dune* yeniden rafa eklenir. Aynı kitabın birden çok kopyası ödünçteyse her kopyayı kendi kayıt numarasıyla ayrı ayrı iade edebilirsin.
 
 Kitaplar ve ödünç kayıtları `Builds/Library/Books/booklist.db` dosyasında saklanır. Yeni kitapların barkodları `Books/Barcode/by-book/` altında oluşturulur.
 
 > Görsellerdeki terminal çıktıları örnek verilerle alınmış, okunabilirlik için renklendirilmiştir.
+
+## Sürüm yükseltme
+
+Windows paketini güncellerken uygulamayı kapat ve yeni sürümü ayrı bir klasöre çıkar. İlk açılıştan önce eski klasördeki `Builds/Library/Books/` dizinini ve varsa `Builds/Restaurant/restaurant.db` dosyasını yeni klasörde aynı konumlara kopyala. Yalnızca `record.txt` bulunan eski sürümlerde bu dosyayı taşı. Veteriner rehberinde yaptığın değişiklikler ve MyLifeSim karakteri oturum süresince tutulur.
 
 ## Testler
 
@@ -99,7 +138,7 @@ Proje dizininde Windows için aşağıdaki komutu çalıştır. macOS veya Linux
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-[GitHub Actions](.github/workflows/tests.yml) her pull request’te ve `main` dalına her gönderimde testleri Windows üzerinde Python 3.12 ile çalıştırır. [Regresyon testleri](tests/test_regressions.py) geçici kayıtlarla çalışır. [Zaman aşımı testleri](tests/test_service_retries.py) ağ isteklerini taklit ederek yeniden deneme davranışını doğrular.
+[GitHub Actions](.github/workflows/tests.yml) her pull request’te ve `main` dalına her gönderimde testleri Windows üzerinde Python 3.12 ile çalıştırır. [Şehir testi](tests/test_city.py) haritadaki hedefleri ve vapurla dil değişimini kontrol eder. [Regresyon testleri](tests/test_regressions.py) geçici kayıtlarla çalışır. [Zaman aşımı testleri](tests/test_service_retries.py) ağ isteklerini taklit ederek yeniden deneme davranışını doğrular.
 
 ## Lisans
 

@@ -1,3 +1,4 @@
+import os
 import emoji
 import random
 import requests
@@ -17,8 +18,11 @@ if not hasattr(pkgutil, 'find_loader'):
 
 from imdb import IMDb, IMDbError
 
+TR = os.environ.get("PYTHONCITY_LANG") == "tr"
+
+
 def movielist():
-    print("Current Movie List:")
+    print("Vizyondaki filmler:" if TR else "Current Movie List:")
     movies = {
         "The Lion King": "5🎟️  left",
         "Finding Nemo": "12🎟️  left",
@@ -33,8 +37,8 @@ def movielist():
     }
 
     for movie, emote in movies.items():
-        print(f"{movie}: {textToEmote(emote)}")
-    print("🎟️  represents the number of tickets left for the movie.\n")
+        print(f"{movie}: {emote.replace('left', 'kaldı') if TR else textToEmote(emote)}")
+    print("🎟️  kalan bilet sayısını gösterir.\n" if TR else "🎟️  represents the number of tickets left for the movie.\n")
 
 def textToEmote(text):
     return emoji.emojize(text)
@@ -53,19 +57,19 @@ def guess_movie_from_emojis():
         "The Godfather": "👨‍👦🍝"
     }
 
-    print("Guess the movie from the emojis!")
+    print("Emojilerden filmi tahmin edin!" if TR else "Guess the movie from the emojis!")
     movie, emote = random.choice(list(movies.items()))
-    print(f"Emojis: {emote}")
-    guess = input("Your guess: ")
+    print(f"Emojiler: {emote}" if TR else f"Emojis: {emote}")
+    guess = input("Tahmininiz: " if TR else "Your guess: ")
     if guess.lower() == movie.lower():
-        print("Correct!")
+        print("Doğru!" if TR else "Correct!")
     else:
-        print(f"Wrong! The correct answer was {movie}.")
+        print(f"Yanlış! Doğru cevap: {movie}." if TR else f"Wrong! The correct answer was {movie}.")
 
 def get_movie_info():
-    moviename = input("Enter the movie name: ").strip()
+    moviename = input("Film adı: " if TR else "Enter the movie name: ").strip()
     if not moviename:
-        print("Enter a movie title.")
+        print("Bir film adı girin." if TR else "Enter a movie title.")
         return
     try:
         ia = IMDb()
@@ -78,52 +82,54 @@ def get_movie_info():
             matches = response.json().get("d") or []
             movie = next((item for item in matches if item.get("id", "").startswith("tt")), None)
         except (requests.RequestException, ValueError):
-            print("Movie information is unavailable.")
+            print("Film bilgilerine ulaşılamıyor." if TR else "Movie information is unavailable.")
             return
         if movie:
-            print("Title:", movie.get("l", moviename))
-            print("Year:", movie.get("y", "Unavailable"))
-            print("Cast:", movie.get("s", "Unavailable"))
+            print(("Film:" if TR else "Title:"), movie.get("l", moviename))
+            print(("Yıl:" if TR else "Year:"), movie.get("y", ("Bilgi yok" if TR else "Unavailable")))
+            print(("Oyuncular:" if TR else "Cast:"), movie.get("s", ("Bilgi yok" if TR else "Unavailable")))
             print("IMDb URL:", f"https://www.imdb.com/title/{movie['id']}/")
         else:
-            print("Movie not found")
+            print("Film bulunamadı." if TR else "Movie not found")
         return
     try:
         movies = ia.search_movie(moviename)
         if not movies:
-            print("Movie not found")
+            print("Film bulunamadı." if TR else "Movie not found")
             return
         movie = movies[0]
         ia.update(movie)
     except IMDbError:
-        print("Movie information is unavailable.")
+        print("Film bilgilerine ulaşılamıyor." if TR else "Movie information is unavailable.")
         return
 
     def listing(key):
-        return ", ".join(map(str, movie.get(key) or [])) or "Unavailable"
+        return ", ".join(map(str, movie.get(key) or [])) or ("Bilgi yok" if TR else "Unavailable")
 
-    print("Directors:", listing("director"))
-    print("Genres:", listing("genres"))
-    print("Plot:", (movie.get("plot") or ["Unavailable"])[0])
-    print("Year:", movie.get("year") or "Unavailable")
-    print("Rating:", movie.get("rating", "Unavailable"))
+    print(("Yönetmenler:" if TR else "Directors:"), listing("director"))
+    print(("Türler:" if TR else "Genres:"), listing("genres"))
+    print(("Konu:" if TR else "Plot:"), (movie.get("plot") or [("Bilgi yok" if TR else "Unavailable")])[0])
+    print(("Yıl:" if TR else "Year:"), movie.get("year") or ("Bilgi yok" if TR else "Unavailable"))
+    print(("Puan:" if TR else "Rating:"), movie.get("rating", ("Bilgi yok" if TR else "Unavailable")))
     runtimes = movie.get("runtimes")
-    print("Runtime:", f"{runtimes[0]} minutes" if runtimes else "Unavailable")
-    print("Languages:", listing("languages"))
-    print("Top 250 rank:", movie.get("top 250 rank") or "Unavailable")
-    print("Production companies:", listing("production companies"))
+    unit = "dakika" if TR else "minutes"
+    duration = f"{runtimes[0]} {unit}" if runtimes else ("Bilgi yok" if TR else "Unavailable")
+    print("Süre:" if TR else "Runtime:", duration)
+    print(("Diller:" if TR else "Languages:"), listing("languages"))
+    print(("İlk 250 sıralaması:" if TR else "Top 250 rank:"), movie.get("top 250 rank") or ("Bilgi yok" if TR else "Unavailable"))
+    print(("Yapım şirketleri:" if TR else "Production companies:"), listing("production companies"))
     print("IMDb URL:", ia.get_imdbURL(movie))
-    print("Cast:", listing("cast"))
+    print(("Oyuncular:" if TR else "Cast:"), listing("cast"))
 
 def main_menu():
     while True:
-        print("Welcome to the Movie Center!!")
-        print("Choose an option:")
-        print("1. Guess the movie from emojis")
-        print("2. Get movie information")
-        print("3. Show Current Movie List")
-        print("4. Exit")
-        choice = input("Enter your choice: ")
+        print("Sinemaya hoş geldiniz!" if TR else "Welcome to the Movie Center!!")
+        print("Bir seçenek seçin:" if TR else "Choose an option:")
+        print("1. Emojilerden filmi tahmin et" if TR else "1. Guess the movie from emojis")
+        print("2. Film bilgilerini ara" if TR else "2. Get movie information")
+        print("3. Vizyondaki filmleri göster" if TR else "3. Show Current Movie List")
+        print("4. Çıkış" if TR else "4. Exit")
+        choice = input("Seçiminiz: " if TR else "Enter your choice: ")
 
         if choice == '1':
             guess_movie_from_emojis()
@@ -132,10 +138,10 @@ def main_menu():
         elif choice == '3':
             movielist()
         elif choice == '4':
-            print("Thank you for using the Movie Center!")
+            print("İyi seyirler!" if TR else "Thank you for using the Movie Center!")
             break   
         else:
-            print("Invalid choice. Please try again.")
+            print("Geçersiz seçim. Tekrar deneyin." if TR else "Invalid choice. Please try again.")
 
 if __name__ == "__main__":
     main_menu()

@@ -1,7 +1,11 @@
+import os
 import ast
 import operator
 
 import sympy as sym
+
+TR = os.environ.get("PYTHONCITY_LANG") == "tr"
+
 
 
 operations = {
@@ -37,9 +41,9 @@ def expression(node):
 
 
 if __name__ == "__main__":
-    formula = input("Enter a function in terms of x: ").strip()
+    formula = input("x değişkenli bir fonksiyon girin: " if TR else "Enter a function in terms of x: ").strip()
     try:
         parsed = ast.parse(formula.replace("^", "**"), mode="eval")
         print(sym.diff(expression(parsed.body), sym.Symbol("x")))
     except (SyntaxError, ValueError, TypeError, ArithmeticError):
-        print("Please enter a valid mathematical expression in x.")
+        print("x değişkenli geçerli bir ifade girin." if TR else "Please enter a valid mathematical expression in x.")

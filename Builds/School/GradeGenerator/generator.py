@@ -1,3 +1,7 @@
+import os
+
+TR = os.environ.get("PYTHONCITY_LANG") == "tr"
+
 # Minimum score required for each letter grade.
 grades = (
     (85, "A"), (80, "A-"), (75, "B+"), (70, "B"), (66, "B-"),
@@ -13,11 +17,11 @@ def read_note(prompt):
                 return note
         except ValueError:
             pass
-        print("Enter a whole-number grade from 0 to 100.")
+        print("0 ile 100 arasında bir tam sayı girin." if TR else "Enter a whole-number grade from 0 to 100.")
 
-midtermNote = read_note("Midterm Note: ")
-finalNote = read_note("Final Note: ")
-homeworkNote = read_note("Homework or More Note: ")
+midtermNote = read_note("Vize notu: " if TR else "Midterm Note: ")
+finalNote = read_note("Final notu: " if TR else "Final Note: ")
+homeworkNote = read_note("Ödev notu: " if TR else "Homework or More Note: ")
 
 # Assuming weights are 30% midterm, 50% final, 20% homework
 totalNote = round(midtermNote * 0.30 + finalNote * 0.50 + homeworkNote * 0.20)

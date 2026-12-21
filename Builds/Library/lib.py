@@ -8,11 +8,28 @@ import tkinter as tk
 import barcode
 from barcode.writer import ImageWriter
 
+TR = os.environ.get("PYTHONCITY_LANG") == "tr"
+
+
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 barcode_dir = Path(SCRIPT_DIR, "Books", "Barcode")
 
 menu = """
+                    PythonCity Kütüphanesi
+
+1) Kitap bağışla
+2) Kitap ödünç al
+3) Raftaki kitapları göster
+4) Kitap ekle
+5) Kitap sil
+6) İngilizce yazım denetimi
+7) Kronometreyle çalış
+8) Ödünçteki kitapları göster
+9) Kitap iade et
+Q) Çıkış
+
+""" if TR else """
                     Welcome to Dolliet's Library Factory <3
 
 1) Donate a Book
@@ -55,12 +72,12 @@ def stock_copy(book):
 
 def add_book(book, message):
     if not all(book):
-        print("Enter both a title and an author.")
+        print("Kitap adını ve yazarını girin." if TR else "Enter both a title and an author.")
     else:
         with conn:
             stock_copy(book)
         print(message)
-    input("Press Enter to return to the main menu!")
+    input("Ana menüye dönmek için Enter'a basın." if TR else "Press Enter to return to the main menu!")
 
 def take_copy(title, author=None, loan=None):
     # Select and delete one copy in the same write transaction.
@@ -90,8 +107,8 @@ def take_copy(title, author=None, loan=None):
     return True
 
 def borrow_book(book_title):
-    borrower = input("Enter your name: ").strip()
-    days = input("Enter the duration you want to borrow the book for (in days): ").strip()
+    borrower = input("Adınız: " if TR else "Enter your name: ").strip()
+    days = input("Kaç gün ödünç almak istiyorsunuz: " if TR else "Enter the duration you want to borrow the book for (in days): ").strip()
     try:
         duration = int(days)
         today = date.today()
@@ -99,17 +116,17 @@ def borrow_book(book_title):
     except (ValueError, OverflowError):
         duration = 0
     if not borrower or duration < 1:
-        print("Enter a name and a positive number of days.")
+        print("Bir ad ve pozitif bir gün sayısı girin." if TR else "Enter a name and a positive number of days.")
     elif take_copy(book_title, loan=(borrower, today.isoformat(), due_on.isoformat())):
-        print(f"{borrower}, you have successfully borrowed the book for {days} days. Happy reading!")
+        print(f"{borrower}, kitabı {days} günlüğüne ödünç aldınız. İyi okumalar!" if TR else f"{borrower}, you have successfully borrowed the book for {days} days. Happy reading!")
     else:
-        print("The book you requested is not available.")
-    input("Press Enter to return to the main menu!")
+        print("İstediğiniz kitap mevcut değil." if TR else "The book you requested is not available.")
+    input("Ana menüye dönmek için Enter'a basın." if TR else "Press Enter to return to the main menu!")
 
 def list_books():
     for title, author in conn.execute("SELECT title, author FROM books"):
-        print(f"Book Title: {title}       Author: {author}")
-    input("Press Enter to return to the main menu!")
+        print(f"Kitap: {title}       Yazar: {author}" if TR else f"Book Title: {title}       Author: {author}")
+    input("Ana menüye dönmek için Enter'a basın." if TR else "Press Enter to return to the main menu!")
 
 def list_loans():
     loans = conn.execute(
@@ -117,16 +134,19 @@ def list_loans():
         "WHERE returned_on IS NULL ORDER BY due_on, rowid"
     ).fetchall()
     if not loans:
-        print("No books are currently on loan.")
+        print("Şu anda ödünçte kitap yok." if TR else "No books are currently on loan.")
     for loan_id, title, author, borrower, borrowed_on, due_on in loans:
-        print(f"#{loan_id} | {title} by {author} | Borrower: {borrower} | Borrowed: {borrowed_on} | Due: {due_on}")
+        if TR:
+            print(f"#{loan_id} | {title} ({author}) | Okuyucu: {borrower} | Alış: {borrowed_on} | İade: {due_on}")
+        else:
+            print(f"#{loan_id} | {title} by {author} | Borrower: {borrower} | Borrowed: {borrowed_on} | Due: {due_on}")
     return {row[0] for row in loans}
 
 def return_book():
     available_ids = list_loans()
     if not available_ids:
         return
-    choice = input("Enter the loan ID to return (Enter to cancel): ").strip()
+    choice = input("İade için kayıt numarası (iptal için Enter): " if TR else "Enter the loan ID to return (Enter to cancel): ").strip()
     if not choice:
         return
     try:
@@ -134,7 +154,7 @@ def return_book():
     except ValueError:
         loan_id = None
     if loan_id not in available_ids:
-        print("Select a loan ID from the list.")
+        print("Listeden bir kayıt numarası seçin." if TR else "Select a loan ID from the list.")
         return
     with conn:
         book = conn.execute(
@@ -142,19 +162,19 @@ def return_book():
             (date.today().isoformat(), loan_id),
         ).fetchone()
         if book is None:
-            print("This loan has already been returned.")
+            print("Bu kitap zaten iade edildi." if TR else "This loan has already been returned.")
             return
         stock_copy(book)
-    print(f"Book returned: {book[0]}")
+    print(f"İade edilen kitap: {book[0]}" if TR else f"Book returned: {book[0]}")
 
 def remove_book():
-    title = input("Enter the title of the book to remove: ").strip()
-    author = input("Enter the author of the book to remove: ").strip()
+    title = input("Silinecek kitap: " if TR else "Enter the title of the book to remove: ").strip()
+    author = input("Silinecek kitabın yazarı: " if TR else "Enter the author of the book to remove: ").strip()
     if take_copy(title, author):
-        print("Book successfully removed.")
+        print("Kitap silindi." if TR else "Book successfully removed.")
     else:
-        print("The book you want to remove is not in the list.")
-    input("Press Enter to return to the main menu!")
+        print("Bu kitap listede yok." if TR else "The book you want to remove is not in the list.")
+    input("Ana menüye dönmek için Enter'a basın." if TR else "Press Enter to return to the main menu!")
 
 def correct(text):
     corrected = str(TextBlob(text).correct())
@@ -167,27 +187,27 @@ def study_with_stopwatch():
 class StopWatch(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title('Stopwatch')
+        self.title(("Kronometre" if TR else 'Stopwatch'))
         self.minsize(300, 100)
         self.time = 0
         self.running = False
         self.timer = None
         self.label = tk.Label(self, text='0:00:00', font=('Helvetica', 48))
         self.label.pack()
-        self.button = tk.Button(self, text='Start', command=self.start_stop)
+        self.button = tk.Button(self, text=("Başlat" if TR else 'Start'), command=self.start_stop)
         self.button.pack()
-        self.reset_button = tk.Button(self, text='Reset', command=self.reset)
+        self.reset_button = tk.Button(self, text=("Sıfırla" if TR else 'Reset'), command=self.reset)
         self.reset_button.pack()
 
     def start_stop(self):
         self.running = not self.running
         if self.running:
-            self.button.config(text='Stop')
+            self.button.config(text=("Durdur" if TR else 'Stop'))
             self.timer = self.after(1000, self.tick)
         else:
             self.after_cancel(self.timer)
             self.timer = None
-            self.button.config(text='Start')
+            self.button.config(text=("Başlat" if TR else 'Start'))
 
     def tick(self):
         if self.running:
@@ -205,7 +225,7 @@ class StopWatch(tk.Tk):
             self.timer = None
         self.time = 0
         self.label.config(text='0:00:00')
-        self.button.config(text='Start')
+        self.button.config(text=("Başlat" if TR else 'Start'))
         self.running = False
 
 def main():
@@ -213,54 +233,54 @@ def main():
         os.system("cls" if os.name == "nt" else "clear")
         print(menu)
 
-        choice = input("Enter the operation number: ").strip().lower()
+        choice = input("İşlem numarası: " if TR else "Enter the operation number: ").strip().lower()
 
         if choice == "1":
-            title = input("Book Title: ").strip()
-            author = input("Author: ").strip()
+            title = input("Kitap adı: " if TR else "Book Title: ").strip()
+            author = input("Yazar: " if TR else "Author: ").strip()
             book = (title, author)
-            add_book(book, "Thank you for donating the book!")
+            add_book(book, ("Kitap bağışınız için teşekkürler!" if TR else "Thank you for donating the book!"))
 
         elif choice == "2":
-            title = input("Book Title: ").strip()
+            title = input("Kitap adı: " if TR else "Book Title: ").strip()
             borrow_book(title)
 
         elif choice == "3":
             list_books()
 
         elif choice == "4":
-            title = input("Book Title: ").strip()
-            author = input("Author: ").strip()
+            title = input("Kitap adı: " if TR else "Book Title: ").strip()
+            author = input("Yazar: " if TR else "Author: ").strip()
             book = (title, author)
-            add_book(book, "Book Successfully Added")
+            add_book(book, ("Kitap eklendi." if TR else "Book Successfully Added"))
 
         elif choice == "5":
             remove_book()
         
         elif choice == "6":
-            text = input("Enter a sentence: ")
+            text = input("İngilizce bir cümle girin: " if TR else "Enter a sentence: ")
             corrected = correct(text)
-            print(f"Corrected: {corrected}")
-            input("Press Enter to return to the main menu!")
+            print(f"Düzeltilmiş metin: {corrected}" if TR else f"Corrected: {corrected}")
+            input("Ana menüye dönmek için Enter'a basın." if TR else "Press Enter to return to the main menu!")
 
         elif choice == "7":
             study_with_stopwatch()
 
         elif choice == "8":
             list_loans()
-            input("Press Enter to return to the main menu!")
+            input("Ana menüye dönmek için Enter'a basın." if TR else "Press Enter to return to the main menu!")
 
         elif choice == "9":
             return_book()
-            input("Press Enter to return to the main menu!")
+            input("Ana menüye dönmek için Enter'a basın." if TR else "Press Enter to return to the main menu!")
 
         elif choice == "q":
-            print("Goodbye! We hope to see you again...")
+            print("Tekrar görüşmek üzere!" if TR else "Goodbye! We hope to see you again...")
             break
 
         else:
-            print("Invalid input")
-            input("Press Enter to return to the main menu!")
+            print("Geçersiz giriş" if TR else "Invalid input")
+            input("Ana menüye dönmek için Enter'a basın." if TR else "Press Enter to return to the main menu!")
 
     conn.close()
 

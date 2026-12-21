@@ -3,6 +3,9 @@ from rich.progress import Progress
 import time
 import os
 
+TR = os.environ.get("PYTHONCITY_LANG") == "tr"
+
+
 class myColors:
     ResetAll = "\033[0m"
     LightRed = "\033[91m"
@@ -66,6 +69,9 @@ class Human:
         self.table = table
 
     def __str__(self):
+        if TR:
+            return (f"Ad: {self.name}\nSipariş: {self.food} ve {self.drink}\n"
+                    f"Süre: {self.second} dk\nÖdenen tutar: {self.price}$\nMasa: {self.table}")
         return (f"{myColors.LightMagenta}Name ={myColors.ResetAll} {self.name} \n"
                 f"{myColors.LightMagenta}Food ={myColors.ResetAll} {self.food} And {self.drink} \n"
                 f"{myColors.LightMagenta}Time Spend ={myColors.ResetAll} {self.second}min \n"
@@ -79,14 +85,16 @@ totalMoney = 0
 print("\n{:{align}{width}}\n".format(f'{myColors.LightBlue}MyCakeStore{myColors.ResetAll}', align='^', width='120'))
 
 try:
-    customer = int(input(f"{myColors.LightGreen}Daily Customer Count: {myColors.ResetAll}"))
+    customer = int(input(f"Günlük müşteri sayısı: " if TR else f"{myColors.LightGreen}Daily Customer Count: {myColors.ResetAll}"))
     if customer < 0:
         raise ValueError
     if customer > 4000:
-        print(f"{myColors.LightRed}We can't fit that many people in the shop.{myColors.ResetAll} This shop can accommodate a {myColors.LightYellow}maximum of 4000 people per day{myColors.ResetAll}")
+        print("Pastanenin günlük kapasitesi 4000 kişiyle sınırlıdır." if TR else
+              f"{myColors.LightRed}We can't fit that many people in the shop.{myColors.ResetAll} This shop can accommodate a {myColors.LightYellow}maximum of 4000 people per day{myColors.ResetAll}")
         customer = 4000
 except ValueError:
-    print(f"{myColors.LightRed}Enter a non-negative whole number!{myColors.ResetAll} but don't worry, our daily average {myColors.LightMagenta}number of customers is 160, {myColors.LightGreen}I accept this value.{myColors.ResetAll}")
+    print("Geçersiz sayı. Günlük ortalama olan 160 müşteri kullanılacak." if TR else
+          f"{myColors.LightRed}Enter a non-negative whole number!{myColors.ResetAll} but don't worry, our daily average {myColors.LightMagenta}number of customers is 160, {myColors.LightGreen}I accept this value.{myColors.ResetAll}")
     customer = 160
 
 for nb in range(customer):
@@ -104,13 +112,13 @@ totalMoney = round(totalMoney, 2)
 
 
 with Progress() as progress:
-    task = progress.add_task("[red]Processing...", total=20)
+    task = progress.add_task(("Hesaplanıyor..." if TR else "[red]Processing..."), total=20)
     while not progress.finished:
         progress.update(task, advance=1)
         time.sleep(0.1)
 os.system("cls" if os.name == "nt" else "clear")
 if customerList:
-    print(f"{myColors.LightYellow}\nToday's Special Customer is:\n{myColors.ResetAll}", customerList[randrange(customer)])
+    print((f"\nGünün müşterisi:\n" if TR else f"{myColors.LightYellow}\nToday's Special Customer is:\n{myColors.ResetAll}"), customerList[randrange(customer)])
 else:
-    print("No customers today.")
-print(f"{myColors.LightCyan}Total Money:{myColors.ResetAll}", totalMoney, f"{myColors.LightGreen}${myColors.ResetAll}")
+    print("Bugün müşteri gelmedi." if TR else "No customers today.")
+print((f"Toplam kazanç:" if TR else f"{myColors.LightCyan}Total Money:{myColors.ResetAll}"), totalMoney, f"{myColors.LightGreen}${myColors.ResetAll}")

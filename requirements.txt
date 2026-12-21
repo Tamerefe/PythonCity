@@ -15,3 +15,4 @@ pillow
 python-barcode
 rich
 colorama
+PyQt5>=5.15.11,<6

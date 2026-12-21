@@ -1,3 +1,7 @@
+import os
+
+TR = os.environ.get("PYTHONCITY_LANG") == "tr"
+
 def decimal(num):
     roman = ''
     roman_numerals = [
@@ -11,10 +15,10 @@ def decimal(num):
     return roman
 
 try:
-    decimaln = int(input("Enter a number from 1 to 3999: "))
+    decimaln = int(input("1 ile 3999 arasında bir sayı girin: " if TR else "Enter a number from 1 to 3999: "))
     if not 1 <= decimaln <= 3999:
         raise ValueError
 except ValueError:
-    print("Please enter a whole number from 1 to 3999.")
+    print("1 ile 3999 arasında bir tam sayı girin." if TR else "Please enter a whole number from 1 to 3999.")
 else:
     print(decimal(decimaln))

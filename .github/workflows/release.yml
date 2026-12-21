@@ -1,0 +1,79 @@
+name: Windows release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+          cache: pip
+      - name: Assemble portable runtime
+        shell: pwsh
+        run: |
+          $runtime = New-Item -ItemType Directory -Path PythonCity/runtime -Force
+          Copy-Item Main, Builds, Bot, docs, tests, README.md, LICENSE.md, requirements.txt PythonCity -Recurse
+          Copy-Item "$env:pythonLocation/python.exe", "$env:pythonLocation/*.dll", "$env:pythonLocation/LICENSE.txt" $runtime
+          Copy-Item "$env:pythonLocation/DLLs", "$env:pythonLocation/tcl" $runtime -Recurse
+          $lib = New-Item -ItemType Directory -Path "$runtime/Lib"
+          Get-ChildItem "$env:pythonLocation/Lib" -Exclude site-packages, __pycache__, test |
+            Copy-Item -Destination $lib -Recurse
+          python -m pip install --no-compile --target "$lib/site-packages" -r requirements.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          @'
+          @echo off
+          cd /d "%~dp0"
+          set PYTHONNOUSERSITE=1
+          set PYTHONPATH=
+          set PYTHONHOME=
+          runtime\python.exe -B Main\main.py %*
+          if errorlevel 1 pause
+          '@ | Set-Content PythonCity/PythonCity.cmd -Encoding ascii
+      - name: Test bundled interpreter and menu
+        working-directory: PythonCity
+        env:
+          PYTHONNOUSERSITE: '1'
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          .\runtime\python.exe -B -m unittest discover -s tests -v
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          '0' | .\PythonCity.cmd --cli
+      - name: Create archive
+        run: 7z a -tzip -mx=5 PythonCity-Windows-x64.zip PythonCity
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-zip
+          path: PythonCity-Windows-x64.zip
+          compression-level: 0
+          retention-days: 1
+  publish:
+    needs: package
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-zip
+      - name: Publish tested build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          sha256sum PythonCity-Windows-x64.zip > SHA256SUMS.txt
+          gh release create "$TAG" PythonCity-Windows-x64.zip SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "PythonCity $TAG · Sahil Mahallesi" \
+            --notes "Windows x64 için **PythonCity-Windows-x64.zip** dosyasını indirip tamamını çıkarın. **PythonCity.cmd** dosyasını açın. Python ve bağımlılıklar pakete dahildir.
+
+          Sekiz uygulamayı piksel şehir haritasından açın. Türkçe ve İngilizce arasında geçiş yapmak için turist vapuruna tıklayın veya Ctrl+L kullanın. Restoranda masa hareketlerini, kütüphanede ödünç ve iade kayıtlarını takip edin.
+
+          [Kurulum, kontroller ve kayıt dosyaları](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/README.md)"
